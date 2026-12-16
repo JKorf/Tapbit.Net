@@ -21,7 +21,7 @@ namespace Tapbit.Net.Clients.SpotApi
     internal partial class TapbitRestClientSpotApi : RestApiClient<TapbitEnvironment, TapbitAuthenticationProvider, TapbitCredentials>, ITapbitRestClientSpotApi
     {
         #region fields 
-        private readonly TapbitRestClientSpotSharedApi _sharedApi;
+        private readonly Lazy<TapbitRestClientSpotSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => TapbitErrors.Errors;
 
@@ -48,7 +48,7 @@ namespace Tapbit.Net.Clients.SpotApi
             ExchangeData = new TapbitRestClientSpotApiExchangeData(_logger, this);
             Trading = new TapbitRestClientSpotApiTrading(_logger, this);
 
-            _sharedApi = new TapbitRestClientSpotSharedApi(this);
+            _sharedApi = new(() => new TapbitRestClientSpotSharedApi(this));
         }
         #endregion
 
@@ -77,8 +77,8 @@ namespace Tapbit.Net.Clients.SpotApi
             => TapbitExchange.FormatSymbol(baseAsset, quoteAsset, tradingMode, deliverDate);
 
         /// <inheritdoc />
-        public ITapbitRestClientSpotApiShared SharedClient => _sharedApi;
+        public ITapbitRestClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public ITapbitRestClientSpotSharedApi SharedApi => _sharedApi;
+        public ITapbitRestClientSpotSharedApi SharedApi => _sharedApi.Value;
     }
 }
